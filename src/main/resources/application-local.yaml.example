@@ -1,0 +1,17 @@
+# 复制本文件为 application-local.yaml 后填写自己的数据库信息
+# application-local.yaml 已在 .gitignore 中忽略，不会被上传到 GitHub
+server:
+  port: 8081
+spring:
+  application:
+    name: demo
+  datasource:
+    url: jdbc:mysql://localhost:3306/chat_demo?useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    # 直接写明文密码，或改成 ${DB_PASSWORD} 后用环境变量传入
+    password: <your-mysql-password>
+    driver-class-name: com.mysql.cj.jdbc.Driver
+mybatis:
+  type-aliases-package: com.demo.chat.entity
+  configuration:
+    map-underscore-to-camel-case: true

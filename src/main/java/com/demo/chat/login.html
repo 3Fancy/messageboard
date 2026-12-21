@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document</title>
+</head>
+<body>
+<form id="f">
+    <input name="username">
+    <button type="submit">提交</button>
+</form>
+<script>
+    const form = document.getElementById("f");
+    //根据 `id` 找到那个表单元素，存到变量 `form` 里。
+    form.onsubmit = function(e) {//给表单的「提交事件」绑一个处理函数。
+        e.preventDefault(); // 阻止默认刷新
+        console.log("拿到表单数据，发给后端");
+    }
+    function test() {
+        let a = 10;
+        return function () {
+            console.log(a);//打印日志内容
+        };
+    }
+    const f = test();
+    f();
+</script>
+</body>
+</html>

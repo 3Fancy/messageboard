@@ -1,0 +1,75 @@
+### ============================
+### 聊天室接口测试
+### ============================
+
+### 环境变量（可切换）
+@host = http://localhost:8081
+
+### --------------------------------
+### 1. 注册
+### --------------------------------
+POST {{host}}/user/register
+Content-Type: application/json
+
+{
+  "name": "alice",
+  "password": "123456"
+}
+
+### --------------------------------
+### 2. 登录（拿 token）
+### --------------------------------
+POST {{host}}/user/login
+Content-Type: application/json
+
+{
+  "name": "alice",
+  "password": "123456"
+}
+
+> {%
+    client.global.set("token", response.body.data.token);
+    client.log("token 已保存：" + response.body.data.token);
+%}
+
+### --------------------------------
+### 3. 查全部留言
+### --------------------------------
+GET {{host}}/message
+
+### --------------------------------
+### 4. 发布留言（带上一步拿到的 token）
+### --------------------------------
+POST {{host}}/message
+Content-Type: application/json
+
+{
+  "content": "第一条留言，来自 HTTP 文件",
+  "token": "{{token}}"
+}
+
+### --------------------------------
+### 5. 按 id 查单条（把 1 换成真实 id）
+### --------------------------------
+GET {{host}}/message/2
+
+### --------------------------------
+### 6. 修改留言（id 换成真实的）
+### --------------------------------
+PUT {{host}}/message/2
+Content-Type: application/json
+
+{
+  "content": "改过的内容",
+  "token": "{{token}}"
+}
+
+### --------------------------------
+### 7. 删除留言（id 换成真实的）
+### --------------------------------
+DELETE {{host}}/message/1
+Content-Type: application/json
+
+{
+  "token": "{{token}}"
+}
