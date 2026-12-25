@@ -8,8 +8,8 @@ import org.apache.ibatis.annotations.Select;
 public interface UserMapper {
     @Select("select * from c_user where id = #{id}")
     User selectById(Long id);//声明一个方法
-    @Select("select * from c_user where name = #{name} and password = #{password}")
-    User login(@Param("name") String name, @Param("password") String password);
+    @Select("select * from c_user where name = #{name}")
+    User login(String name);
     @Select("select * from c_user where name = #{name}")
     User findByUsername(String name);
     @Insert("insert into c_user(name, password) values(#{name}, #{password})")

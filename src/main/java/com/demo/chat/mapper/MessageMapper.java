@@ -14,7 +14,7 @@ public interface MessageMapper {
     @Select("select * from c_message where id = #{id}")
     Message selectById(Long id);
 
-    @Insert("insert into c_message(content, name) values(#{content}, #{name})")
+    @Insert("insert into c_message(content, name,parent_id,update_time) values(#{content},#{name},#{parentId},NOW())")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Message message);
 
@@ -23,4 +23,17 @@ public interface MessageMapper {
 
     @Delete("delete from c_message where id = #{id}")
     int deleteById(Long id);
+    // 查主留言（parent_id 为空），分页
+    @Select("select * from c_message where parent_id is null " +
+            "order by update_time desc, id desc limit #{offset}, #{size}")
+    List<Message> selectRootPage(@Param("offset") int offset, @Param("size") int size);
+
+    // 查某条主留言的直接回复
+    @Select("select * from c_message where parent_id = #{parentId} " +
+            "order by update_time asc, id asc")
+    List<Message> selectByParentId(@Param("parentId") Long parentId);
+
+    // 主留言总数
+    @Select("select count(*) from c_message where parent_id is null")
+    long countRoot();
 }

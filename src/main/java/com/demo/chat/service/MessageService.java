@@ -3,6 +3,7 @@ package com.demo.chat.service;
 import com.demo.chat.entity.Message;
 
 import java.util.List;
+import java.util.Map;
 
 public interface MessageService {
 
@@ -20,4 +21,7 @@ public interface MessageService {
 
     /** 删除留言（username 用于校验是不是本人） */
     boolean remove(Long id, String name);
+
+    /**分页*/
+    Map<String, Object> listByPage(Integer pageNum, Integer pageSize);
 }

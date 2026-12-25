@@ -6,10 +6,11 @@ import com.demo.chat.entity.User;
 import com.demo.chat.mapper.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 @Service
 public class UserServiceImpl implements com.demo.chat.service.UserService {
-
+    //强度因子10
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(10);
     // ===== 注入 Mapper 只出现在这里 =====
     @Autowired
     private UserMapper userMapper;
@@ -22,8 +23,11 @@ public class UserServiceImpl implements com.demo.chat.service.UserService {
         if (userMapper.findByUsername(dto.getName()) != null) {
             throw new RuntimeException("用户名已存在");
         }
-        userMapper.register(dto.getName(), dto.getPassword());
-        return userMapper.findByUsername(dto.getName());
+        String hash=encoder.encode(dto.getPassword());
+        userMapper.register(dto.getName(),hash);//传入
+        User user=userMapper.findByUsername(dto.getName());
+        user.setPassword(null);
+        return user;
     }
     /*@Override
     public User login(LoginDTO dto) {
@@ -37,9 +41,12 @@ public class UserServiceImpl implements com.demo.chat.service.UserService {
     }*/
     @Override
     public User login(LoginDTO dto) {
-        User user = userMapper.login(dto.getName(), dto.getPassword());
+        User user = userMapper.login(dto.getName());
         if (user == null) {
             return null;                 // Controller 会转成 401
+        }
+        if(!encoder.matches(dto.getPassword(),user.getPassword())){
+            return null;
         }
         user.setPassword(null);          // 密码不外传
         return user;

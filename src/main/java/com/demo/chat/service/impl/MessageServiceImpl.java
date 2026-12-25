@@ -1,11 +1,12 @@
 package com.demo.chat.service.impl;
-
 import com.demo.chat.entity.Message;
 import com.demo.chat.mapper.MessageMapper;
 import com.demo.chat.service.MessageService;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class MessageServiceImpl implements MessageService {
@@ -67,5 +68,30 @@ public class MessageServiceImpl implements MessageService {
             return false;   // 不是本人的留言，无权删除
         }
         return messageMapper.deleteById(id) > 0;
+    }
+    //重写
+    @Override
+    public Map<String, Object> listByPage(Integer pageNum, Integer pageSize) {
+
+        int pn = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+        int ps = (pageSize == null || pageSize < 1) ? 10 : Math.min(pageSize, 50);
+        int offset = (pn - 1) * ps;
+
+        // ① 查这一页的主留言
+        List<Message> roots = messageMapper.selectRootPage(offset, ps);
+
+        // ② 给每条主留言挂上它的直接回复 —— 就这一个 for 循环
+        for (Message root : roots) {
+            root.setChildren(messageMapper.selectByParentId(root.getId()));
+        }
+
+        // ③ 打包返回
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", roots);
+        result.put("pageNum", pn);
+        result.put("pageSize", ps);
+        result.put("total", messageMapper.countRoot());
+        result.put("pages", (int) Math.ceil((double) messageMapper.countRoot() / ps));
+        return result;
     }
 }

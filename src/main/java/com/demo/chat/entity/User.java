@@ -5,6 +5,6 @@ import java.time.LocalDateTime;
 public class User {
     private Long id;
     private String name;
-    private Long password;
+    private String password;
     private LocalDateTime createTime;
 }
