@@ -1,6 +1,6 @@
 # 留言板 Demo（前后端分离）
 
-一个用于练习前后端联调的小项目：注册 / 登录 / 留言的增删改查。
+一个用于练习前后端联调的小项目：注册 / 登录 / 留言的增删改查，支持对任意一条留言回复并展示多级留言树。
 
 - 后端：Spring Boot 4.0.11 + MyBatis + MySQL，端口 `8081`
 - 前端：Vue 3 + TypeScript + Vite + axios + vue-router，开发端口 `5173`
@@ -15,8 +15,7 @@ demo/
 ├── src/main/resources/
 │   ├── application.yaml              # 公共配置，激活 local profile
 │   ├── application-local.yaml        # 本地配置（含密码，已忽略，不上传）
-│   ├── application-local.yaml.example# 配置模板（已提交）
-│   └── mapper/UserMapper.xml
+│   └── application-local.yaml.example# 配置模板（已提交）
 ├── src/main/java/com/demo/chat/api.http  # 接口调试用例（IDEA HTTP Client）
 └── message-vue/                 # 前端
     ├── vite.config.ts           # /api 代理到 8081
@@ -48,13 +47,16 @@ CREATE TABLE IF NOT EXISTS c_user (
 
 CREATE TABLE IF NOT EXISTS c_message (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  parent_id BIGINT NULL,
   name VARCHAR(50) NOT NULL,
   content TEXT NOT NULL,
-  update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_parent_id (parent_id)
 );
 ```
 
-> `User.password` 实体字段类型是 `Long`，注册时请使用**纯数字密码**。
+> `parent_id` 为 `NULL` 表示主留言，否则指向被回复的留言（可以是任意层级）；接口里的 `children` 由后端按 `parent_id` 递归组装。已有旧表可执行 `ALTER TABLE c_message ADD COLUMN parent_id BIGINT NULL, ADD KEY idx_parent_id (parent_id);`。
+> `password` 字段存的是 BCrypt 哈希（60 字符），注册可用任意字符串密码。
 
 ### 2. 准备配置文件
 
@@ -94,20 +96,23 @@ npm run dev
 | POST | `/user/register` | `{name, password}` | 注册 |
 | POST | `/user/login` | `{name, password}` | 返回 `data: {user, token}` |
 | GET | `/user/{id}` | — | 查用户 |
-| GET | `/message` | — | 留言列表 |
+| GET | `/message` | — | 留言树（主留言 + 多级 `children`） |
 | POST | `/message` | `{content, token}` | 发布（作者由后端从 token 解析） |
+| GET | `/message/page?pageNum=1&pageSize=10` | — | 主留言分页，每条带完整回复树 |
+| POST | `/message/reply` | `{parentId, content, token}` | 回复任意一条留言（父留言必须存在） |
 | GET | `/message/{id}` | — | 查单条 |
-| PUT | `/message/{id}` | `{content, token}` | 修改，仅本人 |
-| DELETE | `/message/{id}` | `{token}` | 删除，仅本人 |
+| PUT | `/message/{id}` | `{content, token}` | 修改，仅本人，内容不能为空 |
+| DELETE | `/message/{id}` | `{token}` | 删除，仅本人，级联删掉下面的回复 |
 
 注意：token 放在**请求体**的 `token` 字段，不是 `Authorization` 请求头。
+业务错误（重名、空内容、父留言不存在等）统一返回 `{code: 400, msg: "..."}`；留言与回复按 `id` 排序，修改旧留言不会改变顺序。
 
 ## 部署提示
 
 - `vite.config.ts` 的 `/api` 代理**只在 `npm run dev` 生效**，构建后的静态文件没有代理。
 - 若把 `message-vue/dist/` 放进 `src/main/resources/static/` 一起打包成 jar，前后端同源，不需要 CORS。
 - 若前端单独部署到别的域名，需把 `src/api/http.ts` 的 `baseURL` 改成真实后端地址（建议用 `import.meta.env.VITE_API_BASE`），并且**后端必须配置 CORS**。
-- 本项目仅用于学习：token 是可解码的 Base64、密码明文存储、部分异常直接返回 500，公网部署前请替换鉴权与加密方案。
+- 本项目仅用于学习：token 是可解码的 Base64（非 JWT），公网部署前请替换鉴权方案；密码已用 BCrypt 哈希存储，业务异常统一返回 `{code, msg}`。
 
 ## Git 忽略说明
 
