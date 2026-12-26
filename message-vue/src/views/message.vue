@@ -14,51 +14,13 @@
     <!-- 查询（R）：v-for 把数组渲染成一条条留言
      ul无序列表，li列表中的一项-->
     <ul>
-      <li v-for="msg in list" :key="msg.id" class="item">
-        <div class="meta">
-          <b>{{ msg.author }}</b>
-          <small>{{ new Date(msg.time).toLocaleString() }}</small>
-        </div>
-        <!-- 编辑态 只有自己发的留言才给编辑/删除 -->
-        <template v-if="msg.author === author">
-          <!-- 修改（U）：编辑态把正文换成输入框 -->
-          <div v-if="editingId === msg.id">
-            <textarea v-model="draft" rows="2"></textarea>
-            <button @click="submit">保存</button>
-            <button @click="cancelEdit">取消</button>
-          </div>
-          <div v-else>
-            <p>{{ msg.content }}</p>
-            <button @click="startEdit(msg)">编辑</button>
-            <!-- 删除（D） -->
-            <button @click="remove(msg.id)">删除</button>
-            <button @click="openReply(msg.id)">回复</button>
-          </div>
-        </template>
-        <div v-else>
-          <p>{{ msg.content }}</p>
-          <button @click="openReply(msg.id)">回复</button>
-        </div>
-        <!-- 回复输入框 -->
-        <div v-if="replyingTo === msg.id" class="reply-box">
-          <textarea v-model="replyDraft" rows="2" placeholder="回复…"></textarea>
-          <button @click="submitReply(msg.id)">发送</button>
-          <button @click="cancelReply">取消</button>
-        </div>
-        <ul v-if="msg.children && msg.children.length" class="children">
-          <li v-for="c in msg.children" :key="c.id" class="reply-item">
-            <div class="meta">
-              <b>{{ c.author }}</b>
-              <small>{{ new Date(c.time).toLocaleString() }}</small>
-            </div>
-            <p>{{ c.content }}</p>
-            <div class="ops">
-              <button v-if="c.author === author" @click="startEdit(c)">编辑</button>
-              <button v-if="c.author === author" @click="remove(c.id)">删除</button>
-            </div>
-          </li>
-        </ul>
-      </li>
+      <MessageItem
+          v-for="m in list" :key="m.id"
+          :msg="m" :author="author"
+          @reply="(pid, t) => submitReply(pid, t)"
+          @edit="startEdit"
+          @delete="remove"
+      />
     </ul>
     <p v-if="!list.length" class="empty">还没有留言，快来发第一条。</p>
     <div v-if="pages > 1" class="pager">
@@ -74,17 +36,16 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '../stores/auth'
 import { useMessage, type Msg } from '../stores/message'
+import MessageItem from './messageitem.vue'
 
 const router = useRouter()
 const { username, logout } = useAuth()
-const { list, pageNum, pages, loading, load, add, reply, update, remove } = useMessage()
+const { list, pageNum, pages, load, add, reply, update, remove } = useMessage()
 
 const author = computed(() => username.value || '匿名')//带自动更新的变量
 const draft = ref('')
 const editingId = ref<number | null>(null)//这里的null是初始值
-// 回复相关
-const replyingTo = ref<number | null>(null)
-const replyDraft = ref('')
+// 回复框、层级缩进交给 MessageItem 组件自己管理
 
 onMounted(load)   // 进页面时从后端拉列表
 
@@ -110,23 +71,9 @@ function cancelEdit() {
   editingId.value = null
   draft.value = ''
 }
-function openReply(id: number) {
-  replyingTo.value = id
-  replyDraft.value = ''
-}
-
-
-function cancelReply() {
-  replyingTo.value = null
-  replyDraft.value = ''
-}
-
-async function submitReply(parentId: number) {
-  const text = replyDraft.value.trim()
-  if (!text) return
+async function submitReply(parentId: number, content: string) {
   try {
-    await reply(parentId, text)      // 调 store 的 reply
-    cancelReply()
+    await reply(parentId, content)      // 调 store 的 reply
   } catch (e) {
     window.alert((e as Error).message)
   }
