@@ -37,6 +37,7 @@ import { useRouter } from 'vue-router'
 import { useAuth } from '../stores/auth'
 import { useMessage, type Msg } from '../stores/message'
 import MessageItem from './messageitem.vue'
+import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const { username, logout } = useAuth()
@@ -58,7 +59,7 @@ async function submit() {
     draft.value = ''
     editingId.value = null
   } catch (e) {
-    window.alert((e as Error).message)
+    ElMessage.error((e as Error).message)
   }
 }
 

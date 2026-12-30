@@ -15,11 +15,13 @@ class DemoApplicationTests {
 package com.demo.chat;
 
 import com.demo.chat.mapper.UserMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest   // 启动整个 Spring 容器
+@SpringBootTest
+@Slf4j// 启动整个 Spring 容器
 class DemoApplicationTests {
 
     @Autowired
@@ -27,6 +29,6 @@ class DemoApplicationTests {
 
     @Test
     void testSelectById() {
-        System.out.println(userMapper.selectById(1L));
+        log.info("查询结果: {}", userMapper.selectById(1L));
     }
 }
