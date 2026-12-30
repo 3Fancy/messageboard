@@ -4,7 +4,9 @@ import com.demo.chat.common.TokenUtil;
 import com.demo.chat.dto.MessageDTO;
 import com.demo.chat.entity.Message;
 import com.demo.chat.service.impl.MessageServiceImpl;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,6 +14,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/message")
+@Slf4j
 public class MessageController {
     private final MessageServiceImpl messageService;
 
@@ -31,7 +34,7 @@ public class MessageController {
      * 发布：author 从 token 取，不信前端
      */
     @PostMapping
-    public Result<Message> create(@RequestBody MessageDTO dto) {
+    public Result<Message> create(@Valid @RequestBody MessageDTO dto) {
         String name = TokenUtil.parse(dto.getToken());
         if (name == null) {
             return Result.fail(401, "请先登录再留言");
@@ -49,6 +52,7 @@ public class MessageController {
         return msg != null ? Result.ok(msg) : Result.fail(404, "留言不存在");
     }
 
+    @Valid
     // 发回复：parentId 来自前端，author 从 token 取
     @PostMapping("/reply")
     public Result<Message> reply(@RequestBody MessageDTO dto) {
@@ -62,7 +66,7 @@ public class MessageController {
         m.setParentId(dto.getParentId());   // ← 关键：指向父留言
         return Result.ok("回复成功", messageService.create(m));
     }
-
+    @Valid
     // 查单条 / 修改 / 删除 同理，返回类型换成 Result
     @PutMapping("/{id}")
     public Result<String> update(@PathVariable Long id, @RequestBody MessageDTO dto) {
