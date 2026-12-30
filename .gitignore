@@ -37,6 +37,5 @@ build/
 *.local
 
 ### Spring Boot 本地配置（含数据库密码，不上传）###
-# 只提交 application-local.yaml.example 模板
+# 只忽略含明文密码的本地文件；dev/prod 配置密码走 ${DB_PASSWORD}，需要入库
 src/main/resources/application-local.yaml
-src/main/resources/application-dev.yaml
