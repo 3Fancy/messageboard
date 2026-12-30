@@ -1,6 +1,6 @@
 spring:
   profiles:
-    active: local
+    active: ${SPRING_PROFILES_ACTIVE:dev}
 mybatis:
   configuration:
     map-underscore-to-camel-case: true
