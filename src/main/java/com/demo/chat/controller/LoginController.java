@@ -5,6 +5,7 @@ import com.demo.chat.dto.LoginDTO;
 import com.demo.chat.dto.RegisterDTO;
 import com.demo.chat.entity.User;
 import com.demo.chat.service.UserService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/user")
+@Slf4j
 public class LoginController {
     @Autowired
     public UserService userService;
@@ -73,10 +75,12 @@ public class LoginController {
         }
         return result;
     }*/
+
     @PostMapping("/login")
     public Result<Map<String, Object>> login(@RequestBody LoginDTO dto) {
         User user = userService.login(dto);
         if (user == null) {
+            log.warn("登录失败: name={}", dto.getName());
             return Result.fail(401, "用户名或密码错误");
         }
         String token = TokenUtil.generate(user.getName());
@@ -84,6 +88,7 @@ public class LoginController {
         Map<String, Object> data = new HashMap<>();
         data.put("user", user);      // 密码已在 Service 里清掉
         data.put("token", token);    // 前端存下来，之后每次带上
+        log.info("登录成功: name={}", dto.getName());
         return Result.ok("登录成功", data);
     }
 }
