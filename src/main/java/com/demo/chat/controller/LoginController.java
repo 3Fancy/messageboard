@@ -5,10 +5,10 @@ import com.demo.chat.dto.LoginDTO;
 import com.demo.chat.dto.RegisterDTO;
 import com.demo.chat.entity.User;
 import com.demo.chat.service.UserService;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +27,7 @@ public class LoginController {
     }
     */
     @PostMapping("/register")
-    public Result<User> register(@RequestBody RegisterDTO dto) {
+    public Result<User> register(@Valid @RequestBody RegisterDTO dto) {
         User user = userService.register(dto);
         user.setPassword(null);                    // 密码不回传
         return Result.ok("注册成功", user);
@@ -77,7 +77,7 @@ public class LoginController {
     }*/
 
     @PostMapping("/login")
-    public Result<Map<String, Object>> login(@RequestBody LoginDTO dto) {
+    public Result<Map<String, Object>> login(@Valid @RequestBody LoginDTO dto) {
         User user = userService.login(dto);
         if (user == null) {
             log.warn("登录失败: name={}", dto.getName());

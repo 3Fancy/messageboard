@@ -52,10 +52,9 @@ public class MessageController {
         return msg != null ? Result.ok(msg) : Result.fail(404, "留言不存在");
     }
 
-    @Valid
     // 发回复：parentId 来自前端，author 从 token 取
     @PostMapping("/reply")
-    public Result<Message> reply(@RequestBody MessageDTO dto) {
+    public Result<Message> reply(@Valid @RequestBody MessageDTO dto) {
         String name = TokenUtil.parse(dto.getToken());
         if (name == null) return Result.fail(401, "请先登录");
         if (dto.getParentId() == null) return Result.fail(400, "缺少 parentId");
@@ -66,10 +65,9 @@ public class MessageController {
         m.setParentId(dto.getParentId());   // ← 关键：指向父留言
         return Result.ok("回复成功", messageService.create(m));
     }
-    @Valid
     // 查单条 / 修改 / 删除 同理，返回类型换成 Result
     @PutMapping("/{id}")
-    public Result<String> update(@PathVariable Long id, @RequestBody MessageDTO dto) {
+    public Result<String> update(@PathVariable Long id, @Valid @RequestBody MessageDTO dto) {
         String user = TokenUtil.parse(dto.getToken());   // ← user，不是 username
         if (user == null) {
             return Result.fail(401, "请先登录");
